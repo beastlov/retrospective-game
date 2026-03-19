@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>시야의 충돌: 관점 렌즈 게임</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700&display=swap');
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .card-flip {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card-flip.is-flipped {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl shadow-xl max-w-4xl w-full overflow-hidden">
+        <!-- Header -->
+        <div class="bg-slate-800 text-white p-6 text-center">
+            <h1 class="text-2xl font-bold tracking-tight mb-2"><i class="fas fa-glasses mr-2"></i> 시야의 충돌: 관점 렌즈 게임</h1>
+            <p class="text-slate-300 text-sm font-light">단순한 사실(Fact)에 메타 관점(Meta-Perspective)을 더해 숨겨진 맥락을 찾아보세요.</p>
+        </div>
+
+        <!-- Game Area -->
+        <div class="p-8">
+            <div class="flex flex-col md:flex-row gap-6 mb-8">
+                
+                <!-- Fact Card -->
+                <div class="flex-1 bg-blue-50 border-2 border-blue-200 rounded-xl p-6 relative overflow-hidden transition-all duration-300 hover:shadow-md">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 text-blue-500">
+                        <i class="fas fa-file-alt text-6xl"></i>
+                    </div>
+                    <span class="inline-block px-3 py-1 bg-blue-200 text-blue-800 text-xs font-bold rounded-full mb-4">단계 1. 일어난 일 (Fact)</span>
+                    <h2 id="fact-text" class="text-xl font-semibold text-slate-800 leading-snug min-h-[4rem] flex items-center">
+                        아래 버튼을 눌러 카드를 뽑아주세요.
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-4 border-t border-blue-200 pt-4">
+                        <i class="fas fa-info-circle mr-1"></i> 현업에서 흔히 발생하는 피상적인 사실입니다.
+                    </p>
+                </div>
+
+                <!-- Lens Card -->
+                <div class="flex-1 bg-purple-50 border-2 border-purple-200 rounded-xl p-6 relative overflow-hidden transition-all duration-300 hover:shadow-md">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 text-purple-500">
+                        <i class="fas fa-eye text-6xl"></i>
+                    </div>
+                    <span class="inline-block px-3 py-1 bg-purple-200 text-purple-800 text-xs font-bold rounded-full mb-4">단계 2. 성찰의 렌즈 (Lens)</span>
+                    <h2 id="lens-title" class="text-xl font-bold text-purple-900 mb-2 min-h-[2rem]">
+                        -
+                    </h2>
+                    <p id="lens-question" class="text-md text-slate-700 font-medium italic min-h-[3rem]">
+                        -
+                    </p>
+                    <p class="text-sm text-slate-500 mt-4 border-t border-purple-200 pt-4">
+                        <i class="fas fa-question-circle mr-1"></i> 이 관점을 적용했을 때, 우리는 어떤 '진짜 이야기'를 해야 할까요?
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <div class="text-center mb-6">
+                <button onclick="drawCards()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-full shadow-lg transform transition hover:-translate-y-1 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
+                    <i class="fas fa-random mr-2"></i> 새로운 상황과 관점 뽑기
+                </button>
+            </div>
+
+            <!-- Guide section -->
+            <div class="bg-slate-50 rounded-lg p-5 border border-slate-200 text-sm text-slate-600">
+                <h3 class="font-bold text-slate-800 mb-2"><i class="fas fa-lightbulb text-yellow-500 mr-1"></i> 리더를 위한 활용 팁 (Tip for Leaders)</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>팀원들에게 카드를 뽑게 한 뒤, <strong>1분간</strong> 해당 관점으로 사실을 재해석하여 발표하게 하세요.</li>
+                    <li>예시답안: <em>"클릭률이 낮았다(Fact)는 사실을 <strong>'고객에 대한 집착'</strong> 관점으로 본다면, 우리가 고객의 혜택보다 기능 설명에만 치중하여 고객의 마음을 얻지 못했다는 뜻입니다(Insight)."</em></li>
+                    <li>이 과정을 통해 본격적인 회고 전, <strong>'과녁(목표)'과 '근육의 움직임(관점)'을 분리</strong>하는 마인드셋을 갖출 수 있습니다.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 성찰의 렌즈 (고유 ID 부여)
+        const lenses = {
+            'decision': { title: "의사결정의 질 (Decision Quality)", question: "\"결과가 좋았더라도, 판단 과정은 논리적,합리적이었습니까? 아니면 직감에 기대었습니까?\"" },
+            'tech_debt': { title: "기술적 부채와 자산 (Technical Debt)", question: "\"당장의 업무를 위해 우리가 미래에 지불해야 할 '이루지 못한 숙제'를 얼마나 남겼습니까?\"" },
+            'interface': { title: "협업의 인터페이스 (Interface Efficiency)", question: "\"나만 알고 있었거나, 당연하다고 생각해서 공유하지 않아 발생한 노이즈는 무엇입니까?\"" },
+            'customer': { title: "고객에 대한 집착 (Customer Empathy)", question: "\"눈앞에 결과에 집중해서 실제 고객의 마음을 다치게 하지는 않았습니까?\"" },
+            'sustainability': { title: "지속 가능성 (Sustainability Check)", question: "\"다음에 유사한 일을 한다면 우리는 오늘보다 더 나은 성과를 유지할 자신이 있나요?\"" },
+            'hypothesis': { title: "가설 검증 (Hypothesis Check)", question: "\"우리가 처음에 맞다고 믿었던 가설(의도)이 실제 결과와 왜, 어떻게 달라졌습니까?\"" },
+            'efficiency': { title: "효율과 자동화 (Efficiency & Automation)", question: "\"이 일을 다음에는 절반의 시간만 쓰고도 똑같이 해낼 방법은 무엇입니까?\"" },
+            'mastery': { title: "난이도 정복 (Mastery of Difficulty)", question: "\"단순한 목표 달성을 넘어, 이 과정을 통해 우리 팀의 실력이 한 단계 성장했습니까?\"" },
+            'bottleneck': { title: "실행의 병목 (Execution Bottleneck)", question: "\"기획 단계에서는 보이지 않았지만, 현장에서만 느껴진 실제적인 마찰력은 무엇이었습니까?\"" },
+            'blindspot': { title: "숨겨진 리스크 (The Blindspot)", question: "\"실행 과정에서 우리가 '알고도 무시했던 신호'나 '보지 못한 변수'는 무엇이었습니까?\"" }
+        };
+
+        // 억지스러운 조합 방지: 상황 + 업무 결과/조치(Action)가 포함된 입체적 Fact로 개선
+        const facts = [
+            { text: "레거시 코드 리팩토링으로 핵심 API 응답 속도를 50% 단축하고 서버 유지비용을 줄였습니다.", allowedLenses: ['tech_debt', 'efficiency', 'mastery', 'decision'] },
+            { text: "서버 10대 이전 중 예기치 못한 다운타임이 있었으나, 철야 작업으로 무사히 이전을 완료했습니다.", allowedLenses: ['sustainability', 'bottleneck', 'blindspot', 'mastery'] },
+            { text: "코드 리뷰 중 컨벤션 논쟁으로 PR 머지가 계속 지연되어, 결국 리뷰 단계를 간소화하기로 타협했습니다.", allowedLenses: ['interface', 'efficiency', 'sustainability', 'decision'] },
+            { text: "신규 아키텍처 도입으로 클라우드 인프라 비용을 월 20% 절감하는 데 성공했습니다.", allowedLenses: ['decision', 'hypothesis', 'mastery', 'efficiency'] },
+            { text: "치명적인 장애가 발생했지만, 30분 만에 원인을 찾고 핫픽스를 배포하여 성공적으로 방어했습니다.", allowedLenses: ['tech_debt', 'sustainability', 'blindspot', 'bottleneck'] },
+            { text: "신규 피처 배포 후 사용성 관련 CS 문의가 폭증하여, 기획팀과 협의해 하루 만에 피처를 롤백했습니다.", allowedLenses: ['customer', 'hypothesis', 'blindspot', 'decision'] },
+            { text: "일일 스크럼이 매번 40분 이상 소요되어, 실무진의 합의 하에 스크럼 빈도를 주 2회로 대폭 줄였습니다.", allowedLenses: ['interface', 'efficiency', 'bottleneck', 'sustainability'] },
+            { text: "QA 단계에서 기획서에 없던 엣지 케이스 버그가 다수 발견되어, 오픈 일정을 1주일 연기하기로 결정했습니다.", allowedLenses: ['interface', 'bottleneck', 'blindspot', 'customer'] },
+            { text: "외부 API 연동 문제로 결제가 1시간 마비되었고, 수동으로 임시 우회 스크립트를 돌려 간신히 복구했습니다.", allowedLenses: ['tech_debt', 'sustainability', 'blindspot', 'bottleneck'] },
+            { text: "A/B 테스트 결과 신규 기능의 전환율이 낮아, 1달간 개발한 코드를 과감히 폐기하고 기존 화면을 유지했습니다.", allowedLenses: ['decision', 'customer', 'hypothesis', 'blindspot'] },
+            { text: "핵심 개발자의 갑작스러운 부재로 프로젝트가 위기에 처했지만, 다른 팀원들이 주말 출근을 감행하여 릴리즈 일정을 맞췄습니다.", allowedLenses: ['sustainability', 'bottleneck', 'blindspot'] },
+            { text: "트래픽 스파이크로 오토스케일링이 실패해 서비스가 지연되었고, 서버 스펙을 수동으로 최대치로 올려서 대응했습니다.", allowedLenses: ['tech_debt', 'sustainability', 'blindspot', 'decision'] },
+            { text: "테스트 커버리지를 80%로 맞추기 위해, 의미 없는 Getter/Setter 단위 테스트 코드를 대량으로 작성해 기준을 통과했습니다.", allowedLenses: ['decision', 'tech_debt', 'efficiency', 'bottleneck'] },
+            { text: "API 문서화(Swagger) 누락으로 프론트 연동이 지연되자, 구두와 슬랙 메시지로만 스펙을 맞춰 급하게 배포했습니다.", allowedLenses: ['interface', 'efficiency', 'bottleneck', 'sustainability'] },
+            { text: "오픈소스 라이브러리의 보안 취약점이 발견되어 긴급 패치를 진행하느라, 이번 주 예정된 다른 업무들이 모두 홀딩되었습니다.", allowedLenses: ['sustainability', 'blindspot', 'tech_debt'] },
+            { text: "스프린트 중간에 기획 요구사항이 3번이나 변경되었지만, 팀원들의 야근을 통해 기적적으로 일정을 맞췄습니다.", allowedLenses: ['interface', 'bottleneck', 'decision', 'customer'] },
+            { text: "스테이징과 운영 환경의 설정 불일치로 배포 직후 장애가 발생해, 즉시 이전 버전으로 롤백 조치했습니다.", allowedLenses: ['tech_debt', 'sustainability', 'efficiency', 'bottleneck'] },
+            { text: "디자인 컴포넌트 업데이트 후 레거시 화면들이 깨지자, 깨진 화면들의 CSS에 !important를 추가해 임시 조치했습니다.", allowedLenses: ['tech_debt', 'interface', 'blindspot', 'decision'] },
+            { text: "비효율적인 쿼리로 DB CPU 사용률이 95%를 돌파하자, DB 인스턴스 사양(Scale-up)을 두 배로 올려 해결했습니다.", allowedLenses: ['tech_debt', 'bottleneck', 'blindspot', 'decision'] },
+            { text: "장애 회고에서 도출된 액션 아이템들이 다음 스프린트에 할당되지 않았고, 결국 두 달 뒤 동일한 장애가 재발했습니다.", allowedLenses: ['sustainability', 'bottleneck', 'decision', 'interface'] },
+            { text: "얼럿 채널에 경고가 너무 많아 알림을 꺼두었다가, 정작 중요한 치명적 에러 대응이 2시간이나 지연되었습니다.", allowedLenses: ['interface', 'efficiency', 'sustainability', 'blindspot'] },
+            { text: "온보딩 문서가 낡아 신규 입사자의 첫 커밋이 2주나 걸렸고, 결국 기존 팀원이 1:1로 붙어서 구두로 인수인계했습니다.", allowedLenses: ['sustainability', 'efficiency', 'bottleneck', 'interface'] },
+            { text: "사용자가 제보한 버그가 이미 알고 있던(방치된) 버그임을 확인하고, 우선순위를 최상으로 올려 급히 수정했습니다.", allowedLenses: ['tech_debt', 'sustainability', 'blindspot', 'customer'] },
+            { text: "새 프레임워크의 러닝 커브로 한 달간 개발 속도가 크게 하락했지만, 이후 보일러플레이트 코드가 줄어 생산성이 올랐습니다.", allowedLenses: ['decision', 'mastery', 'bottleneck', 'hypothesis'] },
+            { text: "E2E 자동화 테스트가 무작위로 계속 실패(Flaky)하자, 실패하는 케이스들을 CI 파이프라인에서 일단 제외(Skip)시켰습니다.", allowedLenses: ['tech_debt', 'efficiency', 'sustainability', 'bottleneck'] },
+            { text: "당장의 배포 일정을 맞추기 위해, 주요 비즈니스 로직에 변수 대신 하드코딩된 값들을 다수 포함시켜 릴리즈했습니다.", allowedLenses: ['tech_debt', 'sustainability', 'decision'] },
+            { text: "1년 넘게 쓰이지 않던 미사용 API와 데드 코드를 대거 삭제하여, 시스템 복잡도를 크게 낮추는 데 성공했습니다.", allowedLenses: ['tech_debt', 'mastery', 'efficiency'] },
+            { text: "부채 해결과 신규 기능 개발 사이의 우선순위 이견으로 논쟁하다가, 결국 이번 스프린트는 신규 기능만 개발하기로 했습니다.", allowedLenses: ['interface', 'decision', 'sustainability'] },
+            { text: "특정 시니어 1명에게만 코드 리뷰가 몰려 병목이 발생하자, 간단한 오타 수정은 리뷰 없이 머지(Merge)하기로 합의했습니다.", allowedLenses: ['sustainability', 'bottleneck', 'interface', 'decision'] },
+            { text: "모니터링 대시보드를 개편해 장애를 선제적으로 감지했고, 고객 불편이 발생하기 전 무중단으로 서버를 교체 방어했습니다.", allowedLenses: ['efficiency', 'mastery', 'sustainability', 'customer'] },
+            { text: "MSA 분리 중 도메인 경계가 모호해지자, 분산 트랜잭션을 포기하고 2개의 DB를 직접 조인하는 꼼수로 우회했습니다.", allowedLenses: ['decision', 'tech_debt', 'bottleneck'] },
+            { text: "전사 해커톤에서 나온 가벼운 아이디어를 실제 프로덕트에 빠르게 도입하여, 한 달 만에 유저 리텐션을 15% 높였습니다.", allowedLenses: ['customer', 'mastery', 'hypothesis', 'efficiency'] },
+            { text: "캐시를 도입했으나 데이터 무효화 오류로 과거 데이터가 노출되어, 캐시 서버를 내리고 DB 직접 조회로 롤백했습니다.", allowedLenses: ['tech_debt', 'blindspot', 'bottleneck', 'customer'] }
+        ];
+
+        function drawCards() {
+            const factEl = document.getElementById('fact-text');
+            const lensTitleEl = document.getElementById('lens-title');
+            const lensQuestionEl = document.getElementById('lens-question');
+
+            // Add a brief fade-out effect
+            factEl.style.opacity = 0;
+            lensTitleEl.style.opacity = 0;
+            lensQuestionEl.style.opacity = 0;
+
+            setTimeout(() => {
+                // 1. 랜덤하게 Fact 선택
+                const randomFactItem = facts[Math.floor(Math.random() * facts.length)];
+                
+                // 2. 선택된 Fact에 허용된 Lens ID 배열 중 하나를 랜덤으로 선택
+                const randomLensId = randomFactItem.allowedLenses[Math.floor(Math.random() * randomFactItem.allowedLenses.length)];
+                const randomLens = lenses[randomLensId];
+
+                // Update text
+                factEl.innerText = `"${randomFactItem.text}"`;
+                lensTitleEl.innerText = randomLens.title;
+                lensQuestionEl.innerText = randomLens.question;
+
+                // Fade-in effect
+                factEl.style.opacity = 1;
+                lensTitleEl.style.opacity = 1;
+                lensQuestionEl.style.opacity = 1;
+                
+                // Add a little transition class to elements
+                factEl.classList.add('transition-opacity', 'duration-500');
+                lensTitleEl.classList.add('transition-opacity', 'duration-500');
+                lensQuestionEl.classList.add('transition-opacity', 'duration-500');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
